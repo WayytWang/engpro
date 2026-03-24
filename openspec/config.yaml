@@ -1,0 +1,38 @@
+schema: spec-driven
+
+context: |
+  Tech stack: Go (GoFrame v2), React, MySQL.
+
+  Process baseline:
+  - Every change follows proposal -> specs -> design -> tasks.
+  - Decisions produced during implementation must be written back into OpenSpec artifacts.
+
+  Backend conventions (GoFrame v2):
+  - Follow goframe-v2 skill conventions.
+  - Prefer business logic in service/ and avoid logic/ unless explicitly required.
+  - Use gerror for error handling.
+  - Use DO objects for DB writes/updates; do not use g.Map for ORM update payloads.
+
+  Database conventions (MySQL):
+  - Follow database-schema-design skill for schema, ERD, indexing, constraints, and migration strategy.
+  - All major entities should define primary keys, foreign keys, and created_at/updated_at timestamps.
+
+  Frontend conventions (React):
+  - Follow ui-ux-pro-max skill for design-system decisions and page-level UX rules.
+  - Require accessibility baseline (keyboard/focus/contrast) and responsive behavior.
+
+rules:
+  proposal:
+    - Define scope, non-goals, success metrics, and rollout risks.
+    - List affected capabilities and impacted modules clearly.
+  specs:
+    - Requirements must be testable and scenario-based.
+    - Separate backend, database, and frontend requirements when applicable.
+  design:
+    - Must include backend API/service design aligned with GoFrame v2 conventions.
+    - Must include data model design: ERD, keys/constraints, and index strategy.
+    - Must include migration and rollback approach for schema-affecting changes.
+    - Must include UI/UX design-system decisions for pages impacted by this change.
+  tasks:
+    - Group tasks by backend, database, and frontend workstreams.
+    - Each task must include acceptance criteria and verification steps.
