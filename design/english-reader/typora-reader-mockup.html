@@ -1,0 +1,759 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>English Reader UI Mockup</title>
+    <style>
+      :root {
+        --bg-app: #f6f7f9;
+        --bg-sidebar: #f1f3f5;
+        --bg-canvas: #fbfcfd;
+        --bg-soft: #e9edf2;
+        --bg-code: #f3f6f9;
+        --border: #d7dee7;
+        --border-soft: #e2e8f0;
+        --text-primary: #1f1f1b;
+        --text-secondary: #5e6773;
+        --text-tertiary: #8a94a3;
+        --accent: #2563eb;
+        --accent-soft: #dbeafe;
+        --success: #166534;
+        --success-soft: #dcfce7;
+        --shadow-canvas: 0 8px 30px rgba(37, 35, 31, 0.06);
+        --shadow-float: 0 12px 32px rgba(15, 23, 42, 0.12);
+        --radius-xl: 16px;
+        --radius-lg: 12px;
+        --radius-md: 10px;
+        --splitter-size: 10px;
+        --left-width: 232px;
+        --right-width: 320px;
+        --summary-height: 280px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: Inter, "Segoe UI", Arial, sans-serif;
+        background: var(--bg-app);
+        color: var(--text-primary);
+      }
+
+      .page {
+        height: 100vh;
+        padding: 24px;
+        overflow: hidden;
+      }
+
+      .shell {
+        display: grid;
+        grid-template-columns:
+          minmax(180px, var(--left-width))
+          var(--splitter-size)
+          minmax(0, 1fr)
+          var(--splitter-size)
+          minmax(260px, var(--right-width));
+        gap: 0;
+        align-items: stretch;
+        height: calc(100vh - 48px);
+      }
+
+      .panel {
+        background: var(--bg-sidebar);
+        border: 1px solid var(--border-soft);
+        border-radius: var(--radius-xl);
+      }
+
+      .sidebar {
+        padding: 18px 14px;
+        height: 100%;
+        overflow: auto;
+        border-top-right-radius: 0;
+        border-bottom-right-radius: 0;
+      }
+
+      .brand {
+        font-size: 13px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--text-tertiary);
+        margin-bottom: 18px;
+      }
+
+      .nav-group {
+        display: grid;
+        gap: 6px;
+        margin-bottom: 22px;
+      }
+
+      .nav-item,
+      .article-item {
+        border-radius: 10px;
+        padding: 10px 12px;
+      }
+
+      .nav-item {
+        color: var(--text-secondary);
+        font-size: 14px;
+      }
+
+      .nav-item.active {
+        background: rgba(37, 99, 235, 0.08);
+        color: var(--text-primary);
+        box-shadow: inset 2px 0 0 var(--accent);
+      }
+
+      .section-label {
+        margin: 18px 12px 8px;
+        color: var(--text-tertiary);
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+
+      .article-list {
+        display: grid;
+        gap: 8px;
+      }
+
+      .article-item {
+        background: transparent;
+        border: 1px solid transparent;
+      }
+
+      .article-item.active {
+        background: #eef3f8;
+        border-color: #d7dee7;
+      }
+
+      .article-title {
+        font-size: 14px;
+        line-height: 1.4;
+      }
+
+      .article-meta {
+        margin-top: 4px;
+        font-size: 12px;
+        color: var(--text-tertiary);
+      }
+
+      .workspace {
+        display: grid;
+        height: 100%;
+        min-height: 0;
+        grid-template-rows:
+          52px
+          minmax(220px, calc(100% - 52px - var(--splitter-size) - var(--summary-height)))
+          var(--splitter-size)
+          minmax(180px, var(--summary-height));
+        padding: 0 12px;
+      }
+
+      .topbar {
+        height: 52px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        color: var(--text-secondary);
+        font-size: 13px;
+        padding: 0 10px;
+      }
+
+      .resize-handle {
+        position: relative;
+        background: transparent;
+      }
+
+      .resize-handle::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        margin: auto;
+        background: #dbe4ee;
+        border-radius: 999px;
+        transition: background 0.15s ease, transform 0.15s ease;
+      }
+
+      .resize-handle:hover::before,
+      .resize-handle.is-dragging::before {
+        background: #93c5fd;
+      }
+
+      .resize-handle.vertical {
+        cursor: col-resize;
+      }
+
+      .resize-handle.vertical::before {
+        width: 2px;
+        height: 56px;
+      }
+
+      .resize-handle.horizontal {
+        cursor: row-resize;
+      }
+
+      .resize-handle.horizontal::before {
+        width: 72px;
+        height: 2px;
+      }
+
+      .canvas {
+        position: relative;
+        max-width: none;
+        width: 100%;
+        margin: 0;
+        background: var(--bg-canvas);
+        border: 1px solid #e2e8f0;
+        border-radius: 20px;
+        box-shadow: var(--shadow-canvas);
+        padding: 64px 72px;
+        overflow: auto;
+        min-height: 0;
+      }
+
+      .meta-row {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        font-size: 13px;
+        color: var(--text-tertiary);
+        margin-bottom: 22px;
+      }
+
+      .dot {
+        width: 4px;
+        height: 4px;
+        border-radius: 999px;
+        background: var(--text-tertiary);
+      }
+
+      h1 {
+        margin: 0 0 18px;
+        font-family: Newsreader, Georgia, serif;
+        font-size: 42px;
+        line-height: 1.12;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+      }
+
+      h2 {
+        margin: 36px 0 14px;
+        font-family: Newsreader, Georgia, serif;
+        font-size: 28px;
+        font-weight: 600;
+      }
+
+      p,
+      li {
+        font-family: "Source Serif 4", Georgia, serif;
+        font-size: 19px;
+        line-height: 1.95;
+        color: var(--text-primary);
+      }
+
+      p {
+        margin: 0 0 18px;
+      }
+
+      ul {
+        margin: 0 0 18px 20px;
+        padding: 0;
+      }
+
+      a {
+        color: var(--accent);
+        text-decoration: none;
+        border-bottom: 1px solid rgba(37, 99, 235, 0.25);
+      }
+
+      blockquote {
+        margin: 24px 0;
+        padding: 8px 0 8px 18px;
+        border-left: 3px solid #c7d2e0;
+        color: var(--text-secondary);
+      }
+
+      code {
+        font-family: "JetBrains Mono", Consolas, monospace;
+        font-size: 14px;
+        background: var(--bg-code);
+        border: 1px solid #dde6ef;
+        border-radius: 8px;
+        padding: 2px 7px;
+      }
+
+      pre {
+        margin: 20px 0 24px;
+        padding: 18px 20px;
+        background: var(--bg-code);
+        border: 1px solid #dde6ef;
+        border-radius: 14px;
+        overflow: auto;
+        font-family: "JetBrains Mono", Consolas, monospace;
+        font-size: 14px;
+        line-height: 1.7;
+        color: #334155;
+      }
+
+      .selection-bar {
+        position: absolute;
+        top: 214px;
+        left: 286px;
+        display: inline-flex;
+        gap: 8px;
+        padding: 7px;
+        background: rgba(31, 31, 27, 0.94);
+        border-radius: 999px;
+        box-shadow: var(--shadow-float);
+      }
+
+      .pill {
+        border: 0;
+        border-radius: 999px;
+        background: transparent;
+        color: rgba(255, 255, 255, 0.94);
+        font-size: 13px;
+        padding: 8px 12px;
+      }
+
+      .pill.primary {
+        background: rgba(255, 255, 255, 0.12);
+      }
+
+      .drawer {
+        padding: 18px;
+        height: 100%;
+        overflow: auto;
+        background: #f8fafc;
+        border-top-left-radius: 0;
+        border-bottom-left-radius: 0;
+      }
+
+      .drawer-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 16px;
+      }
+
+      .drawer-title {
+        font-size: 15px;
+        font-weight: 600;
+      }
+
+      .status {
+        font-size: 12px;
+        color: var(--success);
+        background: var(--success-soft);
+        border-radius: 999px;
+        padding: 6px 10px;
+      }
+
+      .drawer-card {
+        background: #ffffff;
+        border: 1px solid var(--border-soft);
+        border-radius: 14px;
+        padding: 14px;
+        margin-bottom: 14px;
+      }
+
+      .drawer-label {
+        color: var(--text-tertiary);
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        margin-bottom: 8px;
+      }
+
+      .drawer-text {
+        color: var(--text-secondary);
+        font-size: 14px;
+        line-height: 1.75;
+      }
+
+      .summary-box {
+        min-height: 180px;
+        border-top: 1px solid var(--border-soft);
+        padding-top: 12px;
+        font-size: 15px;
+        line-height: 1.85;
+      }
+
+      .mode-switch {
+        display: inline-flex;
+        gap: 4px;
+        padding: 4px;
+        border: 1px solid var(--border-soft);
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.75);
+      }
+
+      .mode-pill {
+        padding: 8px 14px;
+        border-radius: 999px;
+        font-size: 13px;
+        color: var(--text-secondary);
+      }
+
+      .mode-pill.active {
+        background: var(--bg-soft);
+        color: var(--text-primary);
+      }
+
+      .summary-canvas {
+        max-width: none;
+        width: 100%;
+        margin: 0;
+        background: var(--bg-canvas);
+        border: 1px solid #e2e8f0;
+        border-radius: 20px;
+        box-shadow: var(--shadow-canvas);
+        padding: 40px 72px 56px;
+        overflow: auto;
+        min-height: 0;
+      }
+
+      .summary-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 22px;
+      }
+
+      .summary-title {
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--text-tertiary);
+      }
+
+      .summary-writing {
+        min-height: 220px;
+        border-top: 1px solid var(--border-soft);
+        padding-top: 18px;
+        font-family: "Source Serif 4", Georgia, serif;
+        font-size: 20px;
+        line-height: 1.95;
+      }
+
+      .summary-hint {
+        margin-top: 18px;
+        color: var(--text-tertiary);
+        font-size: 13px;
+      }
+
+      .chip-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .chip {
+        border-radius: 999px;
+        background: var(--bg-soft);
+        color: var(--text-secondary);
+        padding: 7px 10px;
+        font-size: 12px;
+      }
+
+      .mobile {
+        margin-top: 28px;
+        display: none;
+      }
+
+      .phone {
+        width: 390px;
+        margin: 0 auto;
+        background: var(--bg-canvas);
+        border: 1px solid var(--border);
+        border-radius: 28px;
+        padding: 16px;
+        box-shadow: var(--shadow-canvas);
+      }
+
+      .phone-top {
+        display: flex;
+        justify-content: space-between;
+        color: var(--text-secondary);
+        font-size: 13px;
+        margin-bottom: 16px;
+      }
+
+      .phone-sheet {
+        margin-top: 18px;
+        border: 1px solid var(--border-soft);
+        border-radius: 18px;
+        padding: 14px;
+        background: #fffdfa;
+      }
+
+      @media (max-width: 1279px) {
+        .shell {
+          grid-template-columns: 220px var(--splitter-size) 1fr;
+        }
+
+        .right-handle,
+        .drawer {
+          display: none;
+        }
+      }
+
+      @media (max-width: 768px) {
+        .shell {
+          display: none;
+        }
+
+        .mobile {
+          display: block;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <section class="shell">
+        <aside class="panel sidebar">
+          <div class="brand">English Reader</div>
+          <nav class="nav-group">
+            <div class="nav-item">Inbox</div>
+            <div class="nav-item active">Reading</div>
+            <div class="nav-item">Collected</div>
+            <div class="nav-item">Summaries</div>
+            <div class="nav-item">Settings</div>
+          </nav>
+
+          <div class="section-label">Reading Now</div>
+          <div class="article-list">
+            <div class="article-item active">
+              <div class="article-title">A Gentle Introduction to Retrieval</div>
+              <div class="article-meta">GitHub · 8 min ago</div>
+            </div>
+            <div class="article-item">
+              <div class="article-title">Why Markdown Still Matters</div>
+              <div class="article-meta">Pasted · Yesterday</div>
+            </div>
+            <div class="article-item">
+              <div class="article-title">Prompt Design for Long Context Tasks</div>
+              <div class="article-meta">GitHub · 2 days ago</div>
+            </div>
+          </div>
+        </aside>
+
+        <div
+          class="resize-handle vertical left-handle"
+          data-resize="left"
+          aria-label="Resize left sidebar"
+          role="separator"
+        ></div>
+
+        <section class="workspace">
+          <div class="topbar">
+            <div>Reading view</div>
+            <div class="mode-switch">
+              <div class="mode-pill active">Split View</div>
+              <div class="mode-pill">Focus Write</div>
+            </div>
+          </div>
+
+          <article class="canvas">
+            <div class="meta-row">
+              <span>GitHub Markdown</span>
+              <span class="dot"></span>
+              <span>12 min read</span>
+              <span class="dot"></span>
+              <span>Last opened 5 min ago</span>
+            </div>
+
+            <h1>A Gentle Introduction to Retrieval-Augmented Generation</h1>
+
+            <p>
+              Retrieval-augmented generation combines a language model with a
+              retrieval step, allowing the model to answer with information that
+              is grounded in an external source. The goal is not merely to
+              produce fluent output, but to preserve factual alignment with the
+              article being read.
+            </p>
+
+            <p>
+              For an English learner, this style of article is often dense:
+              abstract nouns, layered clauses, and technical terms appear in the
+              same paragraph. A good reader should help <a href="#">translate
+              phrases in place</a>, unpack a sentence, and let the learner write
+              a summary without losing reading rhythm.
+            </p>
+
+            <div class="selection-bar">
+              <button class="pill">Translate</button>
+              <button class="pill primary">Explain</button>
+              <button class="pill">Collect</button>
+            </div>
+
+            <blockquote>
+              The interface should disappear into the background, leaving the
+              article as the primary visual object.
+            </blockquote>
+
+            <h2>Why this layout feels calmer</h2>
+            <p>
+              The page keeps a single reading column, generous margins, and only
+              one accent color. Instead of permanent dashboards, contextual tools
+              appear beside the selection or in the right drawer. This matches
+              the expectation users already have from Typora-like editors.
+            </p>
+
+            <pre>const selectionMode = text.length &lt;= 3 ? "translate" : "explain";
+showContextTools(selectionMode);</pre>
+          </article>
+
+          <div
+            class="resize-handle horizontal summary-handle"
+            data-resize="summary"
+            aria-label="Resize summary panel"
+            role="separator"
+          ></div>
+
+          <section class="summary-canvas">
+            <div class="summary-head">
+              <div class="summary-title">Summary Mode</div>
+              <div class="status">Autosaved</div>
+            </div>
+            <h2 style="margin-top: 0;">Write what you understood</h2>
+            <div class="summary-writing">
+              This article explains RAG as a way to keep generated answers close
+              to external sources. The product should help the reader understand
+              difficult sentences without forcing them to leave the article.
+              <br /><br />
+              The key UI decision is to keep reading and writing in the center,
+              while the right side only shows temporary reference material.
+            </div>
+            <div class="summary-hint">
+              Insert collected sentences, refine wording, then return to reading.
+            </div>
+          </section>
+        </section>
+
+        <div
+          class="resize-handle vertical right-handle"
+          data-resize="right"
+          aria-label="Resize right panel"
+          role="separator"
+        ></div>
+
+        <aside class="panel drawer">
+          <div class="drawer-head">
+            <div class="drawer-title">Sentence Explain</div>
+            <div class="status">Saved</div>
+          </div>
+
+          <div class="drawer-card">
+            <div class="drawer-label">Selected Sentence</div>
+            <div class="drawer-text">
+              The goal is not merely to produce fluent output, but to preserve
+              factual alignment with the article being read.
+            </div>
+          </div>
+
+          <div class="drawer-card">
+            <div class="drawer-label">Natural Translation</div>
+            <div class="drawer-text">
+              目标不只是生成流畅的内容，而是让输出始终和当前阅读文章的事实保持一致。
+            </div>
+          </div>
+
+          <div class="drawer-card">
+            <div class="drawer-label">Structure</div>
+            <div class="drawer-text">
+              `not merely A, but B` 表示“不仅仅是 A，而更重要的是 B”；`being read`
+              修饰 `article`，强调当前正在阅读中的文章。
+            </div>
+          </div>
+
+          <div class="chip-row">
+            <div class="chip">alignment</div>
+            <div class="chip">grounded answer</div>
+            <div class="chip">technical reading</div>
+          </div>
+        </aside>
+      </section>
+
+      <section class="mobile">
+        <div class="phone">
+          <div class="phone-top">
+            <span>Back</span>
+            <span>Reader</span>
+            <span>Note</span>
+          </div>
+          <h1 style="font-size: 30px; margin-bottom: 12px;">A Gentle Introduction to Retrieval</h1>
+          <p style="font-size: 17px;">
+            A mobile reader keeps the same Typora-like calmness: one column,
+            high line-height, and a bottom sheet for selection actions.
+          </p>
+          <div class="phone-sheet">
+            <div class="drawer-label">Selection Actions</div>
+            <div class="chip-row">
+              <div class="chip">Translate</div>
+              <div class="chip">Explain</div>
+              <div class="chip">Collect</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <script>
+      (() => {
+        const root = document.documentElement;
+        const shell = document.querySelector(".shell");
+        const leftHandle = document.querySelector('[data-resize="left"]');
+        const rightHandle = document.querySelector('[data-resize="right"]');
+        const summaryHandle = document.querySelector('[data-resize="summary"]');
+        const workspace = document.querySelector(".workspace");
+
+        const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
+
+        const drag = (handle, onMove) => {
+          handle.addEventListener("pointerdown", (event) => {
+            event.preventDefault();
+            handle.classList.add("is-dragging");
+            document.body.style.userSelect = "none";
+            handle.setPointerCapture(event.pointerId);
+
+            const move = (moveEvent) => onMove(moveEvent);
+            const up = () => {
+              handle.classList.remove("is-dragging");
+              document.body.style.userSelect = "";
+              window.removeEventListener("pointermove", move);
+              window.removeEventListener("pointerup", up);
+            };
+
+            window.addEventListener("pointermove", move);
+            window.addEventListener("pointerup", up, { once: true });
+          });
+        };
+
+        drag(leftHandle, (event) => {
+          const rect = shell.getBoundingClientRect();
+          const next = clamp(event.clientX - rect.left, 180, 360);
+          root.style.setProperty("--left-width", `${next}px`);
+        });
+
+        drag(rightHandle, (event) => {
+          const rect = shell.getBoundingClientRect();
+          const next = clamp(rect.right - event.clientX, 260, 420);
+          root.style.setProperty("--right-width", `${next}px`);
+        });
+
+        drag(summaryHandle, (event) => {
+          const rect = workspace.getBoundingClientRect();
+          const topbarHeight = 52;
+          const summaryMin = 180;
+          const summaryMax = Math.floor((rect.height - topbarHeight - 10) * 0.55);
+          const next = clamp(rect.bottom - event.clientY, summaryMin, summaryMax);
+          root.style.setProperty("--summary-height", `${next}px`);
+        });
+      })();
+    </script>
+  </body>
+</html>
